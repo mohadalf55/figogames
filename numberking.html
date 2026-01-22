@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>FiGoGames.com • ملك الارقام</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --line:#7a3cff;
+      --panel2:#f6f2ff;
+      --shadow:0 18px 55px rgba(0,0,0,.10);
+      --blue:#2563eb;
+      --red:#dc2626;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,Arial;background:var(--bg);color:var(--ink)}
+    .frame{min-height:100vh;padding:10px 12px 18px}
+    .topbar{
+      border:3px solid var(--line);
+      border-radius:14px;
+      padding:10px 12px;
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      align-items:center;
+      gap:10px;
+    }
+    .tb-left,.tb-center,.tb-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .tb-left{justify-content:flex-start}
+    .tb-center{justify-content:center}
+    .tb-right{justify-content:flex-end}
+
+    .logo{font-weight:1000;font-size:34px;letter-spacing:.3px;color:var(--line)}
+    .logo small{font-size:16px;font-weight:800;color:rgba(122,60,255,.85)}
+    .gameTitle{font-weight:1000;font-size:32px;color:var(--line)}
+
+    .pill{
+      border:2px solid var(--line);
+      border-radius:10px;
+      padding:8px 10px;
+      background:#fff;
+      font-weight:900;
+      cursor:pointer;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .pill:disabled{opacity:.45;cursor:not-allowed}
+    .btn-fill{background:var(--panel2)}
+
+    .content{margin-top:14px;border:3px solid var(--line);border-radius:14px;padding:14px;min-height:calc(100vh - 110px)}
+
+    /* Setup */
+    .setupGrid{display:flex;flex-direction:column;align-items:center;gap:28px}
+    .teamsBox{display:flex;flex-direction:row;gap:22px;align-items:flex-end;justify-content:center;padding:8px;flex-wrap:wrap}
+    .teamLabel{font-weight:1000;font-size:24px;line-height:1}
+    .teamInput{width:min(320px,92vw);border-radius:10px;padding:12px 12px;font-weight:900;font-size:18px;border:2px solid rgba(0,0,0,.25);outline:none;background:#fff}
+    .teamInput.blue{border-color:var(--blue)}
+    .teamInput.red{border-color:var(--red)}
+
+    .cats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+    .catCard{
+      width:170px;height:220px;
+      border:3px solid var(--line);
+      border-radius:18px;
+      background:#fff;
+      display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      padding:10px;
+      cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      filter:brightness(.74);
+    }
+    .catCard .name{font-weight:1000;font-size:26px;margin-top:6px;color:var(--line)}
+    .catCard img{width:120px;height:120px;object-fit:contain;margin-top:10px}
+    .catCard.selected{
+      filter:brightness(1.10);
+      box-shadow:0 0 0 9px rgba(122,60,255,.22), 0 18px 40px rgba(122,60,255,.20);
+      transform:translateY(-2px);
+      background:linear-gradient(180deg,#fff,#faf7ff);
+    }
+    .startWrap{display:flex;justify-content:center;margin-top:40px}
+    .startBtn{min-width:240px;font-size:22px;padding:14px 18px;border-radius:12px;background:var(--panel2)}
+
+    /* Game */
+    .gameTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:16px;
+    }
+    .timerBtn{
+      display:flex;align-items:center;gap:10px;
+      font-weight:1000;font-size:32px;cursor:pointer;user-select:none;
+    }
+    .timerIcon{
+      width:54px;height:54px;border-radius:999px;border:3px solid var(--line);
+      display:grid;place-items:center;color:var(--line);font-size:26px
+    }
+    .scoreboard{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;flex:1}
+    .scoreCard{
+      min-width:220px;border:3px solid rgba(0,0,0,.25);border-radius:12px;
+      display:flex;flex-direction:column;align-items:center;gap:8px;
+      overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(0,0,0,.08)
+    }
+    .scoreCard.blue{border-color:var(--blue)}
+    .scoreCard.red{border-color:var(--red)}
+    .scoreName{padding:10px 14px;font-weight:1000;font-size:26px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .scorePts{padding:10px 14px;font-weight:1000;font-size:28px;line-height:1}
+    .scoreCard.blue .scoreName,.scoreCard.blue .scorePts{color:var(--blue)}
+    .scoreCard.red .scoreName,.scoreCard.red .scorePts{color:var(--red)}
+
+    .question{text-align:center;font-weight:1000;font-size:40px;margin:22px 0 18px}
+    @media(max-width:720px){.question{font-size:28px}}
+
+    .guessWrap{
+      display:flex;gap:18px;justify-content:center;flex-wrap:wrap;
+      margin:18px 0 14px;
+    }
+    .guessBox{
+      width:min(360px, 92vw);
+      border:2px solid rgba(0,0,0,.25);
+      border-radius:14px;
+      background:#fff;
+      padding:12px 14px;
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .guessBox.red{border-color:rgba(220,38,38,.7)}
+    .guessBox.blue{border-color:rgba(37,99,235,.7)}
+    .guessTitle{font-weight:1000;font-size:22px}
+    .guessTitle.red{color:var(--red)}
+    .guessTitle.blue{color:var(--blue)}
+    .guessInput{
+      width:100%;
+      border:2px solid rgba(0,0,0,.25);
+      border-radius:12px;
+      padding:12px 12px;
+      font-weight:1000;
+      font-size:20px;
+      outline:none;
+      text-align:center;
+      background:#fff;
+    }
+    .guessInput.red{border-color:rgba(220,38,38,.8)}
+    .guessInput.blue{border-color:rgba(37,99,235,.8)}
+    .answerReveal{
+      text-align:center;
+      font-weight:1000;
+      font-size:26px;
+      color:var(--line);
+      margin-top:10px;
+      min-height:34px;
+    }
+
+    .actions{
+      display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+      margin-top:16px;
+    }
+    .actionBtn{min-width:220px;font-size:20px;padding:14px 18px;border-radius:12px}
+    .hide{display:none !important}
+
+    .loading{position:fixed;inset:0;display:none;place-items:center;z-index:90;background:rgba(255,255,255,.55)}
+    .loading.on{display:grid}
+    .loadingBox{background:#fff;border:3px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 22px;display:flex;align-items:center;gap:14px}
+    .spin{width:22px;height:22px;border-radius:999px;border:3px solid rgba(122,60,255,.25);border-top-color:var(--line);animation:sp 0.8s linear infinite}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    .loadingText{font-weight:1000;color:var(--line);font-size:18px}
+
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0);display:none;z-index:60}
+    .overlay.on{display:block;background:rgba(122,60,255,.24)}
+    .winner{
+      position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+      width:min(520px,92vw);background:#fff;border:3px solid var(--line);border-radius:16px;
+      box-shadow:var(--shadow);padding:16px;display:none;z-index:80;text-align:center;
+    }
+    .winner.on{display:block}
+    .winner h2{margin:0 0 8px;color:var(--line);font-size:28px}
+    .winner p{margin:0;color:#111827;font-weight:900;font-size:18px}
+
+    .panel{
+      position:fixed;inset:auto 16px 16px 16px;max-width:520px;margin-left:auto;
+      background:#fff;border:3px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+      padding:12px;display:none;z-index:40;
+    }
+    .panel h3{margin:0 0 8px;font-size:16px;color:var(--line)}
+    .panelClose{position:absolute;top:8px;left:8px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-weight:1000;cursor:pointer}
+    .panelList{display:grid;gap:10px}
+    .panelItem{border:1px solid rgba(0,0,0,.14);border-radius:10px;padding:8px 10px;font-weight:800}
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="topbar" id="topbar">
+      <div class="tb-left" id="tbLeft">
+        <div class="gameTitle">ملك الارقام</div>
+        <button class="pill btn-fill" id="gamesRemainingWrap" title="حاليًا يدوي، لاحقًا مدفوع">
+          عدد الالعاب الحالية:
+          <input id="gamesRemaining" value="3" inputmode="numeric" style="width:64px;margin-right:8px;border:none;outline:none;font-weight:1000;font-size:16px;background:transparent;text-align:center;color:var(--line)"/>
+        </button>
+        <button class="pill" id="buyBtn" disabled>شراء لعبة</button>
+      </div>
+
+      <div class="tb-center">
+        <div class="logo">FiGoGames<small>.com</small></div>
+      </div>
+
+      <div class="tb-right">
+        <button class="pill" id="helpBtn">شرح اللعبة</button>
+        <button class="pill btn-fill" id="fullBtn">ملء الشاشة</button>
+        <button class="pill" id="exitBtn">خروج</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <section id="screenSetup">
+        <div class="setupGrid">
+          <div class="teamsBox">
+              <div>
+                <div class="teamLabel" style="color:var(--red)">الفريق 1</div>
+                <input class="teamInput red" id="team1Name" placeholder="اسم الفريق 1"/>
+              </div>
+              <div>
+                <div class="teamLabel" style="color:var(--blue)">الفريق 2</div>
+                <input class="teamInput blue" id="team2Name" placeholder="اسم الفريق 2"/>
+              </div>
+          </div>
+          <div class="cats" id="cats"></div>
+        </div>
+
+        <div class="startWrap">
+          <button class="pill startBtn" id="startBtn">ابدأ اللعب</button>
+        </div>
+      </section>
+
+      <section id="screenGame" class="hide">
+        <div class="gameTop">
+          <div style="width:56px"></div>
+
+          <div class="scoreboard">
+            <div class="scoreCard red">
+              <div class="scorePts" id="t1Score">0</div>
+              <div class="scoreName" id="t1Label">—</div>
+            </div>
+            <div class="scoreCard blue">
+              <div class="scorePts" id="t2Score">0</div>
+              <div class="scoreName" id="t2Label">—</div>
+            </div>
+          </div>
+
+          <div class="timerBtn" id="timerBtn" title="إعادة العداد">
+            <div class="timerIcon">🕔</div>
+            <div id="timerVal">0</div>
+          </div>
+        </div>
+
+        <div class="question" id="qText">…</div>
+
+        <div class="guessWrap">
+          <div class="guessBox red">
+            <div class="guessTitle red" id="t1GuessTitle">الفريق 1</div>
+            <input class="guessInput red" id="t1Guess" inputmode="numeric" placeholder="اكتب رقم الفريق 1"/>
+          </div>
+          <div class="guessBox blue">
+            <div class="guessTitle blue" id="t2GuessTitle">الفريق 2</div>
+            <input class="guessInput blue" id="t2Guess" inputmode="numeric" placeholder="اكتب رقم الفريق 2"/>
+          </div>
+        </div>
+
+        <div class="answerReveal" id="answerReveal"></div>
+
+        <div class="actions">
+          <button class="pill actionBtn btn-fill" id="revealBtn">اظهر الاجابة</button>
+          <button class="pill actionBtn" id="nextBtn" disabled>التالي</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="panel" id="helpPanel" aria-hidden="true">
+    <button class="panelClose" id="helpClose">✕</button>
+    <h3>شرح اللعبة</h3>
+    <div class="panelList">
+      <div class="panelItem">اختر الأقسام + اكتب أسماء الفريقين ثم اضغط: ابدأ اللعب.</div>
+      <div class="panelItem">الأقرب للإجابة يحصل على نقطة واحدة.</div>
+      <div class="panelItem">إذا أحدهم قال الرقم الصحيح تمامًا يحصل على نقطتين.</div>
+      <div class="panelItem">زر 🕔 يعيد العداد من الصفر حتى 60 ثانية.</div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading" aria-hidden="true">
+    <div class="loadingBox">
+      <div class="spin" aria-hidden="true"></div>
+      <div class="loadingText">جاري التحميل…</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <div class="winner" id="winner">
+    <h2>🎉 مبروك!</h2>
+    <p id="winnerText">—</p>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  // بنك مؤقت (5 أسئلة) — لاحقًا نستبدله بجلب Google Sheets
+  const TEMP_BANK = [];
+
+// === Remote bank (Google Sheet -> Apps Script JSON) ===
+const BANK_URL = "https://script.google.com/macros/s/AKfycbygREcHzo8HHqVp2hip6MgnwsImYLS5Xa-2MRlSexOcxcbw6eRM6B2RkMCm4ArrzTKx/exec";
+let BANK_CACHE = null;
+
+async function fetchBankAll(){
+  // The Apps Script should return ALL rows as JSON array.
+  // We cache it for this page session.
+  if (Array.isArray(BANK_CACHE)) return BANK_CACHE;
+  try{
+    const res = await fetch(BANK_URL, { cache: "no-store" });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if(!Array.isArray(data)) throw new Error("Bad JSON (expected array)");
+    BANK_CACHE = data;
+    return BANK_CACHE;
+  }catch(err){
+    console.error("Failed to fetch bank", err);
+    // Fallback to local temp bank (empty by default)
+    BANK_CACHE = TEMP_BANK;
+    return BANK_CACHE;
+  }
+}
+
+
+  const CATS = [
+    {name:"عام", img:"عام.png"},
+    {name:"رياضة", img:"رياضة.png"},
+    {name:"جغرافيا", img:"جغرافيا.png"},
+    {name:"اسلاميات", img:"اسلاميات.png"}
+  ];
+
+  const state = {
+    cats: new Set(),
+    teams: { t1:"الفريق 1", t2:"الفريق 2" },
+    scores: { t1:0, t2:0 },
+    timer: { val:0, h:null },
+    questions: [],
+    idx: 0,
+    revealed: false
+  };
+
+  function showLoading(on){ $("loading").classList.toggle("on", !!on); }
+
+  function toggleFullscreen(){
+    const el = document.documentElement;
+    if(!document.fullscreenElement) el.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  function stopTimer(){
+    if(state.timer.h) clearInterval(state.timer.h);
+    state.timer.h = null;
+  }
+  function startTimer(){
+    stopTimer();
+    state.timer.val = 0;
+    $("timerVal").textContent = "0";
+    state.timer.h = setInterval(() => {
+      state.timer.val += 1;
+      $("timerVal").textContent = String(state.timer.val);
+      if(state.timer.val >= 60) stopTimer();
+    }, 1000);
+  }
+
+  function setScores(){
+    $("t1Score").textContent = String(state.scores.t1);
+    $("t2Score").textContent = String(state.scores.t2);
+  }
+
+  function renderCats(){
+    const wrap = $("cats");
+    wrap.innerHTML = "";
+    CATS.forEach(cat => {
+      const card = document.createElement("div");
+      card.className = "catCard";
+      card.dataset.cat = cat.name;
+      card.innerHTML = `
+        <div class="name">${cat.name}</div>
+        <img src="${cat.img}" alt="${cat.name}" onerror="this.style.opacity=.0"/>
+      `;
+      card.addEventListener("click", () => {
+        if(state.cats.has(cat.name)) state.cats.delete(cat.name);
+        else state.cats.add(cat.name);
+        card.classList.toggle("selected", state.cats.has(cat.name));
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  function closeHelp(){ $("helpPanel").style.display = "none"; }
+
+  function goToSetup(){
+    stopTimer();
+    closeHelp();
+    $("overlay").classList.remove("on");
+    $("winner").classList.remove("on");
+    showLoading(false);
+
+    $("screenGame").classList.add("hide");
+    $("screenSetup").classList.remove("hide");
+
+    $("answerReveal").textContent = "";
+    $("t1Guess").value = "";
+    $("t2Guess").value = "";
+    $("nextBtn").disabled = true;
+    $("revealBtn").disabled = false;
+  }
+
+  
+async function choose5Questions(){
+  const bank = await fetchBankAll();
+  const wanted = new Set([...state.cats].map(s => String(s).trim()));
+
+  // Filter by chosen categories (multi-select)
+  const pool = (Array.isArray(bank) ? bank : []).filter(q => wanted.has(String(q.category).trim()));
+  if(pool.length < 5) return [];
+
+  // Shuffle copy (Fisher-Yates) then take first 5
+  const arr = pool.slice();
+  for(let i=arr.length-1; i>0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr.slice(0,5);
+}
+
+  function renderCurrentQuestion(){
+    const q = state.questions[state.idx];
+    $("qText").textContent = q ? q.question : "—";
+    $("answerReveal").textContent = "";
+    $("t1Guess").value = "";
+    $("t2Guess").value = "";
+    $("t1Guess").disabled = false;
+    $("t2Guess").disabled = false;
+    state.revealed = false;
+
+    $("revealBtn").disabled = false;
+    $("nextBtn").disabled = true;
+
+    const isLast = (state.idx === 4);
+    $("nextBtn").textContent = isLast ? "اظهر النتيجة النهائية" : "التالي";
+
+    startTimer();
+  }
+
+  async function startGame(){
+    const t1 = ($("team1Name").value || "").trim() || "الفريق 1";
+    const t2 = ($("team2Name").value || "").trim() || "الفريق 2";
+
+    if(state.cats.size === 0){
+      alert("اختر قسم واحد على الأقل");
+      return;
+    }
+
+    const KEY = "figo_number_king_games_remaining";
+    const grEl = $("gamesRemaining");
+    let gr = parseInt(grEl.value, 10);
+    if(Number.isNaN(gr)) gr = 0;
+    if(gr <= 0){
+      alert("عدد الالعاب الحالية = 0");
+      return;
+    }
+    grEl.value = String(gr - 1);
+    localStorage.setItem(KEY, String(gr - 1));
+
+    $("startBtn").disabled = true;
+    showLoading(true);
+
+    state.teams.t1 = t1;
+    state.teams.t2 = t2;
+    state.scores.t1 = 0;
+    state.scores.t2 = 0;
+    setScores();
+
+    state.questions = await choose5Questions();
+    if(state.questions.length < 5){
+      showLoading(false);
+      $("startBtn").disabled = false;
+      alert("ما فيه أسئلة كفاية في الأقسام المختارة");
+      return;
+    }
+    state.idx = 0;
+
+    $("t1Label").textContent = t1;
+    $("t2Label").textContent = t2;
+    $("t1GuessTitle").textContent = t1;
+    $("t2GuessTitle").textContent = t2;
+
+    showLoading(false);
+
+    $("screenSetup").classList.add("hide");
+    $("screenGame").classList.remove("hide");
+
+    renderCurrentQuestion();
+    $("startBtn").disabled = false;
+  }
+
+  function parseGuess(val){
+    const s = String(val || "").trim();
+    if(!s) return null;
+    const n = Number(s);
+    if(!Number.isFinite(n)) return null;
+    return n;
+  }
+
+  function revealAnswerAndScore(){
+    if(state.revealed) return;
+
+    const q = state.questions[state.idx];
+    const ans = Number(q.answer);
+
+    const g1 = parseGuess($("t1Guess").value);
+    const g2 = parseGuess($("t2Guess").value);
+
+    if(g1 === null || g2 === null){
+      alert("اكتب رقم لكل فريق");
+      return;
+    }
+
+    $("answerReveal").textContent = `الإجابة: ${ans}`;
+    $("t1Guess").disabled = true;
+    $("t2Guess").disabled = true;
+
+    let add1 = 0, add2 = 0;
+
+    const exact1 = (g1 === ans);
+    const exact2 = (g2 === ans);
+
+    if(exact1) add1 = 2;
+    if(exact2) add2 = 2;
+
+    if(!exact1 && !exact2){
+      const d1 = Math.abs(g1 - ans);
+      const d2 = Math.abs(g2 - ans);
+      if(d1 < d2) add1 = 1;
+      else if(d2 < d1) add2 = 1;
+    }
+
+    state.scores.t1 += add1;
+    state.scores.t2 += add2;
+    setScores();
+
+    state.revealed = true;
+    $("revealBtn").disabled = true;
+    $("nextBtn").disabled = false;
+
+    stopTimer();
+  }
+
+  function showWinner(){
+    const a = state.scores.t1, b = state.scores.t2;
+    let msg = "";
+    if(a>b) msg = `الفائز: ${state.teams.t1}`;
+    else if(b>a) msg = `الفائز: ${state.teams.t2}`;
+    else msg = "تعادل!";
+    $("winnerText").textContent = msg;
+    $("overlay").classList.add("on");
+    $("winner").classList.add("on");
+  }
+
+  function next(){
+    if(!state.revealed) return;
+    if(state.idx === 4){
+      showWinner();
+      return;
+    }
+    state.idx += 1;
+    renderCurrentQuestion();
+  }
+
+  function closeWinner(){
+    $("winner").classList.remove("on");
+    $("overlay").classList.remove("on");
+  }
+
+  // Restore games remaining
+  (function(){
+    const KEY = "figo_number_king_games_remaining";
+    const grEl = $("gamesRemaining");
+    const saved = localStorage.getItem(KEY);
+    if(saved !== null && saved !== "") grEl.value = saved;
+    grEl.addEventListener("input", () => localStorage.setItem(KEY, grEl.value));
+  })();
+
+  $("fullBtn").addEventListener("click", toggleFullscreen);
+  $("helpBtn").addEventListener("click", () => {
+    const p = $("helpPanel");
+    p.style.display = (p.style.display === "block") ? "none" : "block";
+  });
+  $("helpClose").addEventListener("click", closeHelp);
+  $("exitBtn").addEventListener("click", () => { window.location.href = "index.html"; });
+
+  $("startBtn").addEventListener("click", startGame);
+  $("timerBtn").addEventListener("click", startTimer);
+
+  $("revealBtn").addEventListener("click", revealAnswerAndScore);
+  $("nextBtn").addEventListener("click", next);
+
+  $("overlay").addEventListener("click", () => {
+    if($("winner").classList.contains("on")) closeWinner();
+  });
+
+  renderCats();
+})();
+</script>
+</body>
+</html>

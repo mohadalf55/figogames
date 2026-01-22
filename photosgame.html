@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FiGoGames — تحدي الصور</title>
+  <style>
+    :root{
+      --purple:#6f4cff;
+      --stroke:#7a5cff;
+      --muted:#f5f2ff;
+      --text:#1f1f24;
+      --gray:#6b6b76;
+      --red:#e53935;
+      --blue:#1e88e5;
+      --shadow: 0 10px 30px rgba(40,20,120,.12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(111,76,255,.10), transparent 55%),
+                  radial-gradient(1000px 600px at 80% 10%, rgba(111,76,255,.08), transparent 60%),
+                  #fff;
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:16px;}
+    .topbar{
+      border:3px solid var(--stroke);
+      border-radius:20px;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:rgba(255,255,255,.9);
+      box-shadow: var(--shadow);
+      gap:12px;
+    }
+    .left, .right{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+    .brand{
+      font-weight:900;
+      color:var(--purple);
+      font-size:34px;
+      letter-spacing:.2px;
+      line-height:1;
+      display:flex; align-items:baseline; gap:4px;
+    
+direction:ltr;
+unicode-bidi:bidi-override;
+}
+    .brand small{font-size:16px; font-weight:800; opacity:.8}
+    .gameTitle{
+      font-weight:900;
+      color:var(--purple);
+      font-size:22px;
+      padding:8px 12px;
+      border:2px solid var(--stroke);
+      border-radius:14px;
+      background:var(--muted);
+      white-space:nowrap;
+    }
+    .btn{
+      border:2px solid var(--stroke);
+      background:#fff;
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:14px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.12s transform, .12s background, .12s opacity;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background:var(--muted);}
+    .btn:active{transform:translateY(0px);}
+    .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+    .btn.primary{background:var(--muted);}
+    .btn.red{border-color:var(--red); color:var(--red);}
+    .btn.blue{border-color:var(--blue); color:var(--blue);}
+    .btn.gray{border-color:#c9c3ff; color:#4a4a58;}
+    .pill{
+      display:flex; align-items:center; gap:10px;
+      border:2px solid var(--stroke);
+      border-radius:14px;
+      padding:8px 10px;
+      background:#fff;
+      white-space:nowrap;
+    }
+    .pill label{font-weight:800; color:var(--gray);}
+    .pill input{
+      width:74px; text-align:center;
+      border:2px solid #d8d1ff;
+      border-radius:12px;
+      padding:8px 8px;
+      font-weight:900;
+      outline:none;
+    }
+    .frame{
+      margin-top:14px;
+      border:3px solid var(--stroke);
+      border-radius:22px;
+      padding:18px;
+      background:rgba(255,255,255,.85);
+      box-shadow: var(--shadow);
+      min-height:72vh;
+    }
+    .teams{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+      max-width:720px;
+      margin:0 auto;
+    }
+    .teamBox{
+      border:3px solid #ddd;
+      border-radius:18px;
+      padding:14px;
+      background:#fff;
+      box-shadow: 0 8px 20px rgba(40,20,120,.08);
+    }
+    .teamBox.red{border-color:rgba(229,57,53,.9)}
+    .teamBox.blue{border-color:rgba(30,136,229,.9)}
+    .teamBox h3{margin:0 0 10px 0; font-size:22px; font-weight:950;}
+    .teamBox.red h3{color:var(--red)}
+    .teamBox.blue h3{color:var(--blue)}
+    .teamBox input{
+      width:100%;
+      border:2px solid #e8e5ff;
+      border-radius:14px;
+      padding:12px 12px;
+      font-size:16px;
+      font-weight:800;
+      outline:none;
+    }
+    .startRow{display:flex; justify-content:center; margin-top:18px;}
+    .startBig{
+      font-size:22px;
+      padding:14px 30px;
+      border-radius:18px;
+      border:3px solid var(--stroke);
+      background:rgba(111,76,255,.10);
+    }
+    .hint{color:#6a6a75; text-align:center; margin-top:10px; font-weight:700}
+
+    /* Game */
+    .gameTop{
+      display:grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items:center;
+      gap:12px;
+      margin-bottom:16px;
+    }
+    .timer{
+      display:flex; align-items:center; justify-content:flex-start; gap:10px;
+      color:#3a3a44;
+      font-weight:900;
+      user-select:none;
+    }
+    .timer .clock{
+      font-size:30px;
+      cursor:pointer;
+      border:2px solid #d8d1ff;
+      border-radius:14px;
+      padding:6px 10px;
+      background:#fff;
+    }
+    .timer .sec{font-size:26px; min-width:54px; text-align:left;}
+    .scoreboard{
+      display:flex;
+      justify-content:center;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .scoreCard{
+      display:flex; align-items:center; gap:10px;
+      border:3px solid #ddd;
+      border-radius:16px;
+      padding:10px 12px;
+      background:#fff;
+      min-width:220px;
+      box-shadow: 0 8px 18px rgba(40,20,120,.08);
+    }
+    .scoreCard.red{border-color:rgba(229,57,53,.9)}
+    .scoreCard.blue{border-color:rgba(30,136,229,.9)}
+    .scoreName{font-weight:950; font-size:18px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+    .scoreNum{
+      width:46px; text-align:center;
+      font-weight:1000; font-size:20px;
+      border:2px solid #eee; border-radius:12px; padding:6px 8px;
+      background:var(--muted);
+    }
+    .pm{display:flex; flex-direction:column; gap:6px;}
+    .pm button{
+      width:38px; height:34px;
+      border-radius:12px;
+      border:2px solid #ddd;
+      background:#fff;
+      font-weight:1000;
+      cursor:pointer;
+    }
+    .pm button:hover{background:var(--muted)}
+    .judgeTools{display:flex; justify-content:flex-end; gap:10px;}
+    .photoFrame{
+      width:min(860px, 100%);
+      aspect-ratio: 16/9;
+      border:3px solid var(--stroke);
+      border-radius:22px;
+      background:#fff;
+      overflow:hidden;
+      box-shadow: var(--shadow);
+      position:relative;
+      margin:0 auto;
+    }
+    .photoFrame img{
+      width:100%; height:100%;
+      object-fit:contain;
+      background:#fff;
+    }
+    .photoBadge{
+      position:absolute;
+      top:10px; right:10px;
+      background:rgba(111,76,255,.12);
+      border:2px solid var(--stroke);
+      border-radius:14px;
+      padding:8px 12px;
+      font-weight:950;
+      color:var(--purple);
+    }
+    .controls{
+      display:flex; justify-content:center; gap:12px; flex-wrap:wrap;
+      margin-top:14px;
+    }
+    .nextBtn, .revealBtn{padding:12px 22px; border-width:3px; border-radius:18px;}
+    .revealBtn{background:rgba(111,76,255,.10)}
+    .hidden{display:none !important;}
+
+    /* Modals */
+    .overlay{
+      position:fixed; inset:0;
+      background:rgba(25,16,60,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:50;
+    }
+    .modal{
+      width:min(760px, 100%);
+      background:#fff;
+      border:3px solid var(--stroke);
+      border-radius:22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      overflow:hidden;
+    }
+    .modalHeader{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 14px;
+      background:rgba(111,76,255,.10);
+      border-bottom:2px solid #e7e3ff;
+    }
+    .modalHeader h3{margin:0; font-size:18px; font-weight:1000; color:#2b2b33;}
+    .closeX{
+      width:40px; height:36px;
+      border-radius:14px;
+      border:2px solid #d8d1ff;
+      background:#fff;
+      cursor:pointer;
+      font-weight:1000;
+    }
+    .modalBody{padding:14px;}
+    .answerBox{
+      border:2px dashed #cdbfff;
+      border-radius:18px;
+      padding:14px;
+      background:rgba(111,76,255,.06);
+      font-size:20px;
+      font-weight:950;
+      color:#222;
+      text-align:center;
+      margin-bottom:12px;
+      word-break:break-word;
+    }
+    .awardRow{
+      display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+    }
+    .awardRow .btn{min-width:160px; border-width:3px; padding:12px 16px; border-radius:18px;}
+    .qrWrap{display:flex; flex-direction:column; align-items:center; gap:10px;}
+    .qrWrap img{
+      width:min(340px, 100%);
+      border:2px solid #e7e3ff;
+      border-radius:18px;
+      background:#fff;
+      padding:10px;
+    }
+    .smallNote{color:#666; font-weight:700; text-align:center}
+
+    /* Loading */
+    .loading{
+      position:fixed; inset:0;
+      background:rgba(255,255,255,.78);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:60;
+    }
+    .loading .card{
+      border:3px solid var(--stroke);
+      border-radius:22px;
+      padding:18px 22px;
+      background:#fff;
+      box-shadow: var(--shadow);
+      font-weight:1000;
+      color:#2b2b33;
+      display:flex; align-items:center; gap:12px;
+    }
+    .spinner{
+      width:26px; height:26px;
+      border-radius:50%;
+      border:4px solid #e7e3ff;
+      border-top-color: var(--purple);
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+  
+
+/* Home topbar compact (right side) */
+.topbar .right{gap:8px;}
+.topbar .right .gameTitle{font-size:18px;padding:6px 10px;}
+#remainingPill{padding:6px 10px;font-size:14px;}
+#remainingPill input{width:64px;font-size:14px;padding:4px 8px;}
+#buyBtn{padding:6px 12px;font-size:14px;}
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="right">
+        <div class="gameTitle">تحدي الصور</div>
+        <div class="pill" id="remainingPill">
+          <label>عدد الألعاب المتبقية:</label>
+          <input id="remainingGames" type="number" min="0" value="3" />
+        </div>
+        <button class="btn" id="buyBtn" disabled>شراء لعبة</button>
+      </div>
+
+      <div class="brand">FiGoGames<small>.com</small></div>
+
+      <div class="left">
+        <button class="btn primary" id="fsBtn">ملء الشاشة</button>
+        <button class="btn red" id="exitBtn">خروج</button>
+      </div>
+    </div>
+
+    <div class="frame">
+      <section id="setup">
+        <div class="teams">
+          <div class="teamBox red">
+            <h3>الفريق 1</h3>
+            <input id="team1Name" placeholder="اسم الفريق 1" value="الفريق 1" />
+          </div>
+          <div class="teamBox blue">
+            <h3>الفريق 2</h3>
+            <input id="team2Name" placeholder="اسم الفريق 2" value="الفريق 2" />
+          </div>
+        </div>
+        <div class="startRow">
+          <button class="btn startBig" id="startBtn">ابدأ اللعب</button>
+        </div>
+        <div class="hint">اللعبة = 10 صور — الحكم يعطي نقطة واحدة لكل صورة.</div>
+      </section>
+
+      <section id="game" class="hidden">
+        <div class="gameTop">
+          <div class="timer">
+            <div class="clock" id="timerReset" title="إعادة العداد">🕔</div>
+            <div class="sec" id="timerSec">60</div>
+          </div>
+
+          <div class="scoreboard">
+            <div class="scoreCard red">
+              <div class="scoreName" id="team1Label">الفريق 1</div>
+              <div class="scoreNum" id="team1Score">0</div>
+              <div class="pm">
+                <button id="t1Plus">+</button>
+                <button id="t1Minus">−</button>
+              </div>
+            </div>
+            <div class="scoreCard blue">
+              <div class="scoreName" id="team2Label">الفريق 2</div>
+              <div class="scoreNum" id="team2Score">0</div>
+              <div class="pm">
+                <button id="t2Plus">+</button>
+                <button id="t2Minus">−</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="judgeTools">
+            <button class="btn" id="judgeQrBtn">كشف الاجابات للحكم</button>
+          </div>
+        </div>
+
+        <div class="photoFrame">
+          <div class="photoBadge" id="photoIndexBadge">الصورة 1 / 10</div>
+          <img id="photoImg" alt="Photo" />
+        </div>
+
+        <div class="controls">
+          <button class="btn revealBtn" id="revealBtn">كشف الإجابة</button>
+          <button class="btn nextBtn" id="nextBtn">التالي</button>
+        </div>
+
+        <div class="hint">عند كشف الإجابة: اختر لمن النقطة (نقطة واحدة فقط لكل صورة).</div>
+      </section>
+    </div>
+  </div>
+
+  <div class="overlay" id="answerOverlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHeader">
+        <h3>كشف الإجابة</h3>
+        <button class="closeX" id="closeAnswer">✕</button>
+      </div>
+      <div class="modalBody">
+        <div class="answerBox" id="answerText">الإجابة: —</div>
+        <div class="smallNote" id="awardStateNote">اختر لمن النقطة (يمكن تغيير الاختيار قبل الضغط على التالي).</div>
+        <div class="awardRow">
+          <button class="btn red" id="awardT1">الفريق 1</button>
+          <button class="btn blue" id="awardT2">الفريق 2</button>
+          <button class="btn gray" id="awardNone">بدون نقاط</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="qrOverlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHeader">
+        <h3>QR للحكم</h3>
+        <button class="closeX" id="closeQr">✕</button>
+      </div>
+      <div class="modalBody">
+        <div class="qrWrap">
+          <img id="qrImg" alt="QR Code" />
+          <div class="smallNote">إذا ما ظهر الـ QR، افتحه من الرابط:</div>
+          <a id="qrLink" href="#" target="_blank" rel="noopener" style="font-weight:900;color:var(--purple);text-decoration:none;">فتح الرابط</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="winOverlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHeader">
+        <h3>النتيجة النهائية</h3>
+        <button class="closeX" id="closeWin">✕</button>
+      </div>
+      <div class="modalBody">
+        <div class="answerBox" id="winText">—</div>
+        <div class="awardRow">
+          <button class="btn primary" id="playAgain">ابدأ لعبة جديدة</button>
+          <button class="btn red" id="backHome">الخروج للصفحة الرئيسية</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="card"><div class="spinner"></div> جاري التحميل…</div>
+  </div>
+
+<script>
+(() => {
+  const DATA_URL = "https://script.googleusercontent.com/macros/echo?user_content_key=AehSKLiKD6-ulYdmPA2ud4CkKjBRbmaolkpWpkUAscXQEzTV_QLXsmeKr5dQnhpf52fzc3UygcEAJUgbap1LvyZrKFtvt5EblYoZu2jsb1eYG7xtgFnhAsgJ6gzGtXWOOmIuysffSExXhqRch0A-6bg786OO2DvRI4CAkX7UGbtr-SP3B2NI1RiBf4bQslcSBpC8mhVou4xmT6mzykFYvW8DgGn_QfP8hDV1G82BwQF6-yJt69MThjjbDnZ8wyz7NkP0WUvcG6GeaPvkao3aBtNZ3ndgQLvOhGIjjHe0arKC&lib=MDAUwWcfTQ-T6irK7FApbqeWjp7xuO1JP";
+  const EXIT_TO = "index.html";
+
+  const $ = (id) => document.getElementById(id);
+
+  const setup = $("setup");
+  const game = $("game");
+  const startBtn = $("startBtn");
+  const fsBtn = $("fsBtn");
+  const exitBtn = $("exitBtn");
+  const buyBtn = $("buyBtn");
+
+  const remainingPill = $("remainingPill");
+  const remainingGames = $("remainingGames");
+
+  const team1Name = $("team1Name");
+  const team2Name = $("team2Name");
+  const team1Label = $("team1Label");
+  const team2Label = $("team2Label");
+  const team1ScoreEl = $("team1Score");
+  const team2ScoreEl = $("team2Score");
+
+  const t1Plus = $("t1Plus"), t1Minus = $("t1Minus");
+  const t2Plus = $("t2Plus"), t2Minus = $("t2Minus");
+
+  const judgeQrBtn = $("judgeQrBtn");
+  const qrOverlay = $("qrOverlay");
+  const closeQr = $("closeQr");
+  const qrImg = $("qrImg");
+  const qrLink = $("qrLink");
+
+  const photoImg = $("photoImg");
+  const photoIndexBadge = $("photoIndexBadge");
+  const revealBtn = $("revealBtn");
+  const nextBtn = $("nextBtn");
+
+  const answerOverlay = $("answerOverlay");
+  const closeAnswer = $("closeAnswer");
+  const answerText = $("answerText");
+  const awardStateNote = $("awardStateNote");
+  const awardT1 = $("awardT1");
+  const awardT2 = $("awardT2");
+  const awardNone = $("awardNone");
+
+  const timerReset = $("timerReset");
+  const timerSec = $("timerSec");
+
+  const winOverlay = $("winOverlay");
+  const closeWin = $("closeWin");
+  const winText = $("winText");
+  const playAgain = $("playAgain");
+  const backHome = $("backHome");
+
+  const loading = $("loading");
+  function showLoading(on){ loading.style.display = on ? "flex" : "none"; }
+
+  let dataset = [];
+  let currentGame = null;
+  let idx = 0;
+  let t1 = 0, t2 = 0;
+  let awarded = Array(10).fill(null);
+
+  let timer = null;
+  let secs = 60;
+
+  function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+  function startTimer(){
+    stopTimer();
+    secs = 60;
+    timerSec.textContent = secs;
+    timer = setInterval(() => {
+      secs = Math.max(0, secs - 1);
+      timerSec.textContent = secs;
+      if(secs === 0) stopTimer();
+    }, 1000);
+  }
+  timerReset.addEventListener("click", startTimer);
+
+  function openOverlay(ov){ ov.style.display = "flex"; }
+  function closeOverlay(ov){ ov.style.display = "none"; }
+
+  [answerOverlay, qrOverlay, winOverlay].forEach(ov => {
+    ov.addEventListener("click", (e) => { if(e.target === ov) closeOverlay(ov); });
+  });
+  closeAnswer.addEventListener("click", () => closeOverlay(answerOverlay));
+  closeQr.addEventListener("click", () => closeOverlay(qrOverlay));
+  closeWin.addEventListener("click", () => closeOverlay(winOverlay));
+
+  fsBtn.addEventListener("click", async () => {
+    try{
+      if(!document.fullscreenElement){
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch(e){
+      alert("المتصفح منع ملء الشاشة.");
+    }
+  });
+  exitBtn.addEventListener("click", () => { window.location.href = EXIT_TO; });
+
+  function clampScore(n){ return Math.max(0, Math.min(999, n|0)); }
+  function setScores(){ team1ScoreEl.textContent = t1; team2ScoreEl.textContent = t2; }
+
+  t1Plus.addEventListener("click", () => { t1 = clampScore(t1 + 1); setScores(); });
+  t1Minus.addEventListener("click", () => { t1 = clampScore(t1 - 1); setScores(); });
+  t2Plus.addEventListener("click", () => { t2 = clampScore(t2 + 1); setScores(); });
+  t2Minus.addEventListener("click", () => { t2 = clampScore(t2 - 1); setScores(); });
+
+  function updateTeamLabels(){
+    const n1 = (team1Name.value || "الفريق 1").trim();
+    const n2 = (team2Name.value || "الفريق 2").trim();
+    team1Label.textContent = n1;
+    team2Label.textContent = n2;
+    awardT1.textContent = n1;
+    awardT2.textContent = n2;
+  }
+  team1Name.addEventListener("input", updateTeamLabels);
+  team2Name.addEventListener("input", updateTeamLabels);
+
+  async function loadDataset(){
+    showLoading(true);
+    try{
+      const res = await fetch(DATA_URL, { cache: "no-store" });
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if(!Array.isArray(data) || data.length === 0) throw new Error("Empty dataset");
+      dataset = data.filter(x => x && Array.isArray(x.photos) && Array.isArray(x.answers));
+      if(dataset.length === 0) throw new Error("Invalid dataset");
+      return true;
+    } catch(err){
+      console.error(err);
+      alert("تعذر جلب بيانات اللعبة من Google Sheet. تأكد أن الرابط يرجع JSON صحيح.");
+      return false;
+    } finally{
+      showLoading(false);
+    }
+  }
+
+  function pickRandomGame(){
+    const r = Math.floor(Math.random() * dataset.length);
+    currentGame = dataset[r];
+  }
+
+  function setSetupVisible(){
+    setup.classList.remove("hidden");
+    game.classList.add("hidden");
+    remainingPill.classList.remove("hidden");
+    buyBtn.classList.remove("hidden");
+    stopTimer();
+  }
+  function setGameVisible(){
+    setup.classList.add("hidden");
+    game.classList.remove("hidden");
+    remainingPill.classList.add("hidden");
+    buyBtn.classList.add("hidden");
+  }
+
+  function renderPhoto(){
+    const p = currentGame?.photos?.[idx] || "";
+    photoImg.src = p;
+    photoIndexBadge.textContent = `الصورة ${idx+1} / 10`;
+    nextBtn.textContent = (idx === 9) ? "إظهار النتيجة النهائية" : "التالي";
+  }
+
+  function currentAnswer(){ return currentGame?.answers?.[idx] || "—"; }
+
+  function recomputeScoresFromAwards(){
+    let a=0,b=0;
+    for(const w of awarded){
+      if(w === "t1") a++;
+      else if(w === "t2") b++;
+    }
+    t1=a; t2=b; setScores();
+  }
+
+  function setAward(winner){
+    awarded[idx] = winner;
+    recomputeScoresFromAwards();
+    const n1 = team1Label.textContent;
+    const n2 = team2Label.textContent;
+    awardStateNote.textContent =
+      (winner==="t1") ? `تم احتساب النقطة لـ ${n1} — يمكنك تغيير الاختيار قبل التالي.` :
+      (winner==="t2") ? `تم احتساب النقطة لـ ${n2} — يمكنك تغيير الاختيار قبل التالي.` :
+      `بدون نقاط — يمكنك تغيير الاختيار قبل التالي.`;
+  }
+
+  revealBtn.addEventListener("click", () => {
+    answerText.textContent = `الإجابة: ${currentAnswer()}`;
+    openOverlay(answerOverlay);
+  });
+  awardT1.addEventListener("click", () => setAward("t1"));
+  awardT2.addEventListener("click", () => setAward("t2"));
+  awardNone.addEventListener("click", () => setAward("none"));
+
+  judgeQrBtn.addEventListener("click", () => {
+    const url = currentGame?.qrc || "";
+    if(!url){ alert("لا يوجد QR لهذا الـ Game في الشيت."); return; }
+    qrImg.src = url;
+    qrLink.href = url;
+    openOverlay(qrOverlay);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if(idx === 9){
+      stopTimer();
+      const n1 = team1Label.textContent, n2 = team2Label.textContent;
+      winText.textContent =
+        (t1>t2) ? `مبروك! الفائز: ${n1} 🎉\nالنتيجة: ${t1} - ${t2}` :
+        (t2>t1) ? `مبروك! الفائز: ${n2} 🎉\nالنتيجة: ${t2} - ${t1}` :
+                 `تعادل 🤝\nالنتيجة: ${t1} - ${t2}`;
+      openOverlay(winOverlay);
+      return;
+    }
+    idx = Math.min(9, idx + 1);
+    renderPhoto();
+    startTimer();
+  });
+
+  playAgain.addEventListener("click", () => { closeOverlay(winOverlay); setSetupVisible(); });
+  backHome.addEventListener("click", () => { window.location.href = EXIT_TO; });
+
+  startBtn.addEventListener("click", async () => {
+    updateTeamLabels();
+    const remaining = Math.max(0, parseInt(remainingGames.value || "0", 10));
+    if(remaining <= 0){ alert("عدد الألعاب المتبقية = 0"); return; }
+
+    if(dataset.length === 0){
+      const ok = await loadDataset();
+      if(!ok) return;
+    }
+
+    pickRandomGame();
+    idx = 0;
+    awarded = Array(10).fill(null);
+    t1=0; t2=0; setScores();
+    renderPhoto();
+
+    remainingGames.value = Math.max(0, remaining - 1);
+    setGameVisible();
+    startTimer();
+  });
+
+  updateTeamLabels();
+  setSetupVisible();
+})();
+</script>
+</body>
+</html>
